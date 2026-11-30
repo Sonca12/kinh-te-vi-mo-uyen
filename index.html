@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CNXHKH Master Studio — Ôn Tập Trắc Nghiệm Pro & Giáo Viên Kèm 1-1</title>
+  <meta name="description" content="Trang web ôn tập trắc nghiệm Chủ nghĩa xã hội khoa học toàn diện (738 câu chuẩn hóa) với tính năng Giáo viên kèm 1-1, bôi vàng từ khóa, SM-2 lặp lại ngắt quãng, thi thử, flashcard và ghép cặp." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">CN</div>
+        <div>
+          <div class="brand-title">CNXHKH Master Studio</div>
+          <div class="brand-sub">738 câu trắc nghiệm đã kiểm thử • Ôn tập thông minh &amp; nhớ lâu</div>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <button id="btnTutorGlobal" class="tutor-pill active" type="button" title="Bật/tắt chế độ Giáo viên kèm 1-1">
+          <span class="tutor-dot"></span>
+          <span>👩‍🏫 Giáo viên kèm 1-1: <strong id="tutorGlobalLabel">ĐANG BẬT</strong></span>
+        </button>
+
+        <button id="btnPomodoro" class="pomodoro-chip" type="button" title="Bấm để Bắt đầu/Tạm dừng Pomodoro 25 phút (Shift+Click để đặt lại)">
+          <span>⏱️</span>
+          <span id="pomodoroDisplay">25:00</span>
+        </button>
+
+        <button id="btnFontDec" class="icon-btn" type="button" title="Giảm cỡ chữ">A-</button>
+        <button id="btnFontInc" class="icon-btn" type="button" title="Tăng cỡ chữ">A+</button>
+        <button id="btnTheme" class="icon-btn" type="button" title="Chuyển chế độ Sáng/Tối">🌙 Tối</button>
+        <button id="btnShareLink" class="icon-btn" type="button" title="Sao chép link chia sẻ bài ôn hiện tại cho bạn bè">🔗 Chia sẻ</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- Live Stats Strip -->
+    <section class="stats-strip" aria-label="Tiến độ học tập">
+      <div class="stat-card">
+        <span class="stat-label">Mục tiêu hôm nay</span>
+        <div class="stat-value"><span id="statTodayCount">0</span> / <span id="statDailyGoal">30</span> <span style="font-size:0.8rem;font-weight:600;color:var(--text-muted)">câu</span></div>
+        <div class="progress-track"><div id="statTodayBar" class="progress-fill" style="width:0%"></div></div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Độ chính xác chung</span>
+        <div class="stat-value" id="statAccuracy">0%</div>
+        <span class="stat-sub" id="statAttempted">Đã làm 0 / 738 câu</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Cần ôn hôm nay (SRS)</span>
+        <div class="stat-value" style="color:var(--warn)" id="statDueCount">0</div>
+        <span class="stat-sub">Lặp lại ngắt quãng SM-2</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Sổ tay câu sai</span>
+        <div class="stat-value" style="color:var(--danger)" id="statMistakeCount">0</div>
+        <span class="stat-sub" id="statBookmarkCount">Đã lưu sao: 0 câu</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Chuỗi ngày học</span>
+        <div class="stat-value" style="color:var(--success)" id="statStreak">1 ngày 🔥</div>
+        <span class="stat-sub" id="statMastered">Thuộc chắc: 0 câu</span>
+      </div>
+    </section>
+
+    <!-- Primary Mode Tabs -->
+    <nav class="nav-tabs" role="tablist" aria-label="Chế độ học tập">
+      <button class="nav-tab active" data-tab="study" type="button">🎯 Ôn tập thông minh <span class="nav-badge" id="badgeStudyCount">450</span></button>
+      <button class="nav-tab" data-tab="exam" type="button">📝 Thi thử chuẩn đề</button>
+      <button class="nav-tab" data-tab="flashcard" type="button">🃏 Flashcard &amp; Ghép cặp</button>
+      <button class="nav-tab" data-tab="cheatsheet" type="button">📌 Cẩm nang Mốc &amp; Bẫy</button>
+      <button class="nav-tab" data-tab="analytics" type="button">📊 Thống kê &amp; Dữ liệu</button>
+      <button class="nav-tab" data-tab="search" type="button">🔍 Tìm kiếm toàn bộ <span class="nav-badge">738</span></button>
+    </nav>
+
+    <!-- TAB 1: SMART STUDY -->
+    <section id="tab-study" class="tab-panel">
+      <div class="study-layout">
+        <!-- Left Sidebar Controls -->
+        <aside class="panel">
+          <h2 class="panel-title">⚙️ Bộ lọc &amp; Cách học</h2>
+
+          <div class="control-group">
+            <label class="control-label" for="deckSelect">Nguồn tài liệu</label>
+            <select id="deckSelect" class="select-box">
+              <option value="book">Bộ 1: Giáo trình ĐHQG-HCM (450 câu - 7 chương)</option>
+              <option value="phat">Bộ 2: Đề cương Võ Nguyễn Tấn Phát (288 câu)</option>
+              <option value="all">Tổng hợp cả 2 tài liệu (738 câu)</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="chapterSelect">Chọn Chương / Phần</label>
+            <select id="chapterSelect" class="select-box"></select>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="filterModeSelect">Chế độ lọc câu hỏi</label>
+            <select id="filterModeSelect" class="select-box">
+              <option value="all">Tất cả câu trong phạm vi</option>
+              <option value="unseen">Chỉ câu chưa từng làm</option>
+              <option value="due">Đến hạn ôn hôm nay (SRS)</option>
+              <option value="mistakes">Sổ tay câu hay sai</option>
+              <option value="bookmarked">Câu đã đánh dấu sao ⭐</option>
+              <option value="notes">Câu có bẫy / lưu ý sách ⚠️</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">Công cụ ghi nhớ nhanh</span>
+            <div class="toggle-list">
+              <label class="toggle-row">
+                <span>🖍️ Bôi vàng Keyword đề bài</span>
+                <input type="checkbox" id="chkKwQuestion" checked />
+              </label>
+              <label class="toggle-row">
+                <span>✨ Bôi vàng đáp án trước (Ôn nhanh)</span>
+                <input type="checkbox" id="chkCramMode" />
+              </label>
+              <label class="toggle-row">
+                <span>🔀 Trộn thứ tự đáp án A/B/C/D</span>
+                <input type="checkbox" id="chkShuffleOpts" />
+              </label>
+              <label class="toggle-row">
+                <span>🎲 Trộn thứ tự câu hỏi</span>
+                <input type="checkbox" id="chkShuffleQs" />
+              </label>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+              <span class="control-label" style="margin:0">Bảng câu hỏi (<span id="paletteCount">0</span>)</span>
+              <button id="btnResetSession" class="mini-pill" type="button" title="Làm mới lượt làm hiện tại">Làm lại lượt</button>
+            </div>
+            <div id="studyPalette" class="q-palette"></div>
+          </div>
+        </aside>
+
+        <!-- Main Study Column -->
+        <div>
+          <!-- 1-on-1 Tutor Live Assistant Banner -->
+          <div id="tutorBanner" class="tutor-banner">
+            <div id="tutorAvatar" class="tutor-avatar" aria-hidden="true">👩‍🏫</div>
+            <div class="tutor-body">
+              <div class="tutor-head">
+                <span class="tutor-name" id="tutorPersonaName">Cô Minh Anh • Giáo viên kèm 1-1</span>
+                <span class="tag primary" id="voiceStatusTag">Sẵn sàng đọc &amp; chấm trực tiếp</span>
+              </div>
+              <p class="tutor-msg" id="tutorSpeechText">
+                Chào bạn! Chế độ <strong>Giáo viên kèm 1-1</strong> đang bật. Bấm nút <strong>🔊 Loa đọc câu hỏi</strong> để mình đọc ngay câu hỏi cho bạn nghe; khi bạn chọn đúng đáp án, mình sẽ xác nhận bằng giọng nói và nhắc từ khóa giúp bạn nhớ sâu nhé!
+              </p>
+              <div class="tutor-settings-bar">
+                <button id="btnPersona" class="mini-pill" type="button">Đổi giọng: Cô Minh Anh</button>
+                <button id="btnSpeed" class="mini-pill" type="button">Tốc độ: 1.0x</button>
+                <button id="btnAutoReadQ" class="mini-pill" type="button">Tự đọc khi chuyển câu: Tắt</button>
+                <button id="btnReadOptions" class="mini-pill" type="button">Đọc cả 4 đáp án: Tắt</button>
+                <button id="btnStopSpeech" class="mini-pill" type="button">⏹️ Dừng đọc</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Empty State if filter yields 0 questions -->
+          <div id="studyEmptyState" class="panel hidden" style="text-align:center;padding:42px 24px">
+            <div style="font-size:2.4rem;margin-bottom:8px">🎉</div>
+            <h3 style="margin:0 0 8px">Không có câu hỏi nào trong bộ lọc này!</h3>
+            <p style="color:var(--text-muted);margin:0 0 16px">Bạn đã hoàn thành hết hoặc chưa có câu nào được đánh dấu trong mục này.</p>
+            <button id="btnClearFilter" class="btn btn-primary" type="button">Quay về tất cả câu hỏi</button>
+          </div>
+
+          <!-- Active Question Card -->
+          <article id="studyCard" class="question-card">
+            <div class="q-meta-bar">
+              <div class="q-tags">
+                <span class="tag primary" id="qIndexTag">Câu 1 / 450</span>
+                <span class="tag" id="qChapterTag">Chương 1</span>
+                <span class="tag" id="qSrsTag">Mới</span>
+              </div>
+              <div class="q-actions">
+                <button id="btnSpeakQuestion" class="speaker-btn" type="button" title="Bấm để giáo viên 1-1 đọc câu hỏi (Phím tắt: S)">
+                  <span>🔊</span>
+                  <span>Đọc câu hỏi</span>
+                </button>
+                <button id="btnBookmark" class="bookmark-btn" type="button" title="Đánh dấu sao câu cần chú ý">☆ Lưu</button>
+              </div>
+            </div>
+
+            <div id="qSectionSub" style="font-size:0.82rem;color:var(--text-muted);font-weight:600;margin-bottom:6px"></div>
+            <h3 id="qStem" class="q-stem"></h3>
+
+            <div id="qOptions" class="options-list"></div>
+
+            <!-- Memory Hook & Keyword Bridge Box -->
+            <div id="qMemoryBox" class="memory-box hidden">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                <strong id="qFeedbackTitle" style="font-size:0.98rem"></strong>
+                <button id="btnSpeakAnswer" class="mini-pill" type="button">🔊 Đọc đáp án &amp; mẹo nhớ</button>
+              </div>
+              <div class="kw-bridge" id="qKeywordBridge"></div>
+              <div id="qTrapWarning" class="note-callout hidden"></div>
+              <div id="qBookNote" class="note-callout hidden"></div>
+
+              <div class="srs-bar">
+                <span style="font-size:0.82rem;font-weight:700;color:var(--text-muted)">🧠 Đánh giá độ nhớ để hẹn ngày ôn (SM-2):</span>
+                <div class="srs-btns">
+                  <button class="srs-btn" data-srs="0" type="button">😵 Quên (ôn ngay)</button>
+                  <button class="srs-btn" data-srs="3" type="button">🤔 Hơi khó (1 ngày)</button>
+                  <button class="srs-btn" data-srs="4" type="button">🙂 Nhớ tốt (3 ngày)</button>
+                  <button class="srs-btn" data-srs="5" type="button">⚡ Thuộc lòng (7 ngày)</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="nav-footer">
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button id="btnPrevQ" class="btn" type="button">⬅️ Câu trước</button>
+                <button id="btnNextQ" class="btn btn-primary" type="button">Câu tiếp theo ➡️</button>
+              </div>
+              <div style="font-size:0.78rem;color:var(--text-muted)">
+                Phím tắt: <span class="kbd">1</span>–<span class="kbd">4</span> chọn đáp án • <span class="kbd">S</span> đọc loa • <span class="kbd">←</span>/<span class="kbd">→</span> chuyển câu
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MOCK EXAM -->
+    <section id="tab-exam" class="tab-panel hidden">
+      <div id="examSetupCard" class="panel" style="max-width:860px;margin:0 auto">
+        <h2 class="panel-title">📝 Tạo Đề Thi Thử Chuẩn Thời Gian</h2>
+        <p style="color:var(--text-muted);margin-top:0">Mô phỏng phòng thi thật: bấm giờ, ẩn đáp án, đánh dấu câu phân vân, nộp bài chấm điểm thang 10 và phân tích từng chương.</p>
+
+        <div class="cards-grid" style="margin-bottom:18px">
+          <div class="control-group">
+            <label class="control-label" for="examDeck">Nguồn đề</label>
+            <select id="examDeck" class="select-box">
+              <option value="book">Giáo trình ĐHQG-HCM (450 câu)</option>
+              <option value="phat">Đề cương Võ Nguyễn Tấn Phát (288 câu)</option>
+              <option value="all">Tổng hợp toàn bộ (738 câu)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="examChapter">Phạm vi chương</label>
+            <select id="examChapter" class="select-box">
+              <option value="all">Toàn bộ các chương (Trộn tổng hợp)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="examCount">Số lượng câu hỏi</label>
+            <select id="examCount" class="select-box">
+              <option value="20">20 câu (Đề kiểm tra nhanh - 15 phút)</option>
+              <option value="40" selected>40 câu (Đề thi giữa kỳ/cuối kỳ - 30 phút)</option>
+              <option value="50">50 câu (Đề thi chuẩn - 40 phút)</option>
+              <option value="70">70 câu (Tổng ôn chuyên sâu - 55 phút)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="examShuffleOpts">Tùy chọn đề</label>
+            <label class="toggle-row">
+              <span>🔀 Trộn thứ tự phương án A/B/C/D</span>
+              <input type="checkbox" id="examShuffleOpts" checked />
+            </label>
+          </div>
+        </div>
+
+        <button id="btnStartExam" class="btn btn-primary" type="button">🚀 Bắt đầu làm bài thi</button>
+      </div>
+
+      <div id="examActiveWrap" class="hidden">
+        <div class="study-layout">
+          <aside class="panel">
+            <div class="panel-title">
+              <span>⏱️ Thời gian còn lại</span>
+              <span id="examTimer" style="font-size:1.15rem;color:var(--primary);font-variant-numeric:tabular-nums">30:00</span>
+            </div>
+            <div style="font-size:0.84rem;color:var(--text-muted);margin-bottom:10px">
+              Đã làm: <strong id="examAnsweredCount">0</strong> / <strong id="examTotalCount">40</strong> câu
+            </div>
+            <div id="examPalette" class="q-palette" style="max-height:320px;margin-bottom:14px"></div>
+            <button id="btnSubmitExam" class="btn btn-success" style="width:100%" type="button">✅ Nộp bài &amp; Chấm điểm</button>
+          </aside>
+
+          <article class="question-card">
+            <div class="q-meta-bar">
+              <div class="q-tags">
+                <span class="tag primary" id="examQTag">Câu 1 / 40</span>
+                <span class="tag" id="examQChap"></span>
+              </div>
+              <button id="btnExamSpeak" class="speaker-btn" type="button">🔊 Đọc câu hỏi</button>
+            </div>
+            <h3 id="examQStem" class="q-stem"></h3>
+            <div id="examQOptions" class="options-list"></div>
+            <div class="nav-footer">
+              <div style="display:flex;gap:8px">
+                <button id="btnExamPrev" class="btn" type="button">⬅️ Câu trước</button>
+                <button id="btnExamNext" class="btn btn-primary" type="button">Câu tiếp theo ➡️</button>
+              </div>
+              <button id="btnExamQuit" class="btn" type="button">Thoát đề thi</button>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div id="examResultWrap" class="hidden" style="max-width:960px;margin:0 auto">
+        <div class="panel" style="margin-bottom:18px;text-align:center">
+          <div style="font-size:2.4rem" id="examResultEmoji">🏆</div>
+          <h2 style="margin:6px 0">Kết Quả Bài Thi Thử</h2>
+          <div style="font-size:2.3rem;font-weight:900;color:var(--primary)" id="examScoreDisplay">8.5 / 10</div>
+          <p id="examSummaryText" style="color:var(--text-muted);margin:6px 0 16px"></p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+            <button id="btnExamRetryWrong" class="btn btn-danger" type="button">🔥 Ôn ngay các câu vừa sai</button>
+            <button id="btnExamNew" class="btn btn-primary" type="button">📝 Tạo đề thi mới</button>
+          </div>
+        </div>
+        <div id="examReviewList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: FLASHCARD & SPEED MATCH -->
+    <section id="tab-flashcard" class="tab-panel hidden">
+      <div class="panel" style="margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <button id="btnModeFlash" class="btn btn-primary" type="button">🃏 Chế độ Flashcard 3D</button>
+          <button id="btnModeMatch" class="btn" type="button">⚡ Game Ghép Cặp Từ Khóa (60s)</button>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <select id="fcDeckSelect" class="select-box" style="width:auto">
+            <option value="book">Bộ 1: ĐHQG-HCM (450 câu)</option>
+            <option value="phat">Bộ 2: Võ Nguyễn Tấn Phát (288 câu)</option>
+          </select>
+          <select id="fcChapterSelect" class="select-box" style="width:auto"></select>
+        </div>
+      </div>
+
+      <!-- 3D Flashcard Panel -->
+      <div id="flashcardStage">
+        <div class="flashcard-wrap">
+          <div id="flashcardEl" class="flashcard" tabindex="0" role="button" aria-label="Bấm để lật thẻ Flashcard">
+            <div class="flashcard-face">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                <span class="tag primary" id="fcProgressTag">Thẻ 1 / 65</span>
+                <button id="btnFcSpeak" class="speaker-btn" type="button">🔊 Đọc mặt trước</button>
+              </div>
+              <div id="fcFrontText" style="font-size:1.22rem;font-weight:700;text-align:center;margin:24px 0;line-height:1.6"></div>
+              <div style="text-align:center;font-size:0.85rem;color:var(--text-muted)">👆 Bấm vào thẻ hoặc nhấn <span class="kbd">Space</span> để lật xem đáp án</div>
+            </div>
+            <div class="flashcard-face flashcard-back">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                <span class="tag success" id="fcAnsBadge">Đáp án đúng</span>
+                <button id="btnFcSpeakBack" class="speaker-btn" type="button">🔊 Đọc đáp án</button>
+              </div>
+              <div id="fcBackAnswer" style="font-size:1.15rem;font-weight:700;text-align:center;margin:16px 0;line-height:1.6"></div>
+              <div id="fcBackHook" class="memory-box" style="margin:0;padding:12px"></div>
+            </div>
+          </div>
+
+          <div class="nav-footer" style="margin-top:20px">
+            <button id="btnFcPrev" class="btn" type="button">⬅️ Thẻ trước</button>
+            <div class="srs-btns">
+              <button class="btn" id="btnFcForgot" type="button">😵 Chưa nhớ</button>
+              <button class="btn btn-success" id="btnFcRemembered" type="button">✅ Đã thuộc</button>
+            </div>
+            <button id="btnFcNext" class="btn btn-primary" type="button">Thẻ tiếp ➡️</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Speed Match Game Panel -->
+      <div id="matchStage" class="panel hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px">
+          <div>
+            <h3 style="margin:0">⚡ Ghép Cặp Từ Khóa Câu Hỏi ↔ Đáp Án Đúng</h3>
+            <p style="margin:4px 0 0;font-size:0.86rem;color:var(--text-muted)">Chọn 1 câu hỏi bên trái, sau đó chọn đáp án tương ứng bên phải để tăng phản xạ thi trắc nghiệm!</p>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <span class="tag primary" id="matchScoreTag">Điểm: 0</span>
+            <span class="tag warn" id="matchTimerTag">⏱️ 60s</span>
+            <button id="btnMatchRestart" class="btn btn-primary" type="button">🔄 Ván mới (6 cặp)</button>
+          </div>
+        </div>
+        <div class="match-grid">
+          <div class="match-col" id="matchLeftCol"></div>
+          <div class="match-col" id="matchRightCol"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CHEATSHEET & TRAPS -->
+    <section id="tab-cheatsheet" class="tab-panel hidden">
+      <div class="cards-grid" style="margin-bottom:18px">
+        <div class="panel">
+          <h2 class="panel-title">⚠️ Bẫy Hay Gặp &amp; Mẹo Phân Biệt Nhanh</h2>
+          <div id="csTrapsContainer" style="display:flex;flex-direction:column;gap:12px"></div>
+        </div>
+        <div class="panel">
+          <h2 class="panel-title">📅 Bảng Mốc Lịch Sử Vàng</h2>
+          <div style="max-height:520px;overflow-y:auto">
+            <table class="data-table">
+              <thead><tr><th>Mốc</th><th>Sự kiện / Văn kiện</th><th>Điểm nhớ</th></tr></thead>
+              <tbody id="csMilestonesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">💬 Bảng Tác Giả &amp; Luận Điểm Kinh Điển (C. Mác – Ph. Ăngghen – V.I. Lênin – Hồ Chí Minh)</h2>
+        <div style="margin-bottom:12px">
+          <input id="csQuoteFilter" class="input-box" type="search" placeholder="Lọc theo tên tác giả hoặc từ khóa trong luận điểm (vd: Lênin, thuốc phiện, hạt nhân)..." />
+        </div>
+        <div style="max-height:460px;overflow-y:auto">
+          <table class="data-table">
+            <thead><tr><th style="width:170px">Tác giả</th><th>Luận điểm / Trích dẫn trọng tâm</th></tr></thead>
+            <tbody id="csQuotesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: ANALYTICS & DATA -->
+    <section id="tab-analytics" class="tab-panel hidden">
+      <div class="cards-grid" style="margin-bottom:18px">
+        <div class="panel">
+          <h2 class="panel-title">🗺️ Bản Đồ Nhiệt Thành Thạo Theo Chương</h2>
+          <div id="chapterHeatmap" style="display:flex;flex-direction:column;gap:12px"></div>
+        </div>
+
+        <div class="panel">
+          <h2 class="panel-title">⚙️ Cá Nhân Hóa &amp; Sao Lưu Tiến Độ</h2>
+          <div class="control-group">
+            <label class="control-label" for="dailyGoalInput">Mục tiêu số câu mỗi ngày</label>
+            <div style="display:flex;gap:8px">
+              <input id="dailyGoalInput" class="input-box" type="number" min="5" max="300" value="30" />
+              <button id="btnSaveGoal" class="btn btn-primary" type="button">Lưu</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">Luyện nhanh điểm yếu</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button id="btnDrillMistakes" class="btn btn-danger" type="button">🔥 Ôn các câu hay sai</button>
+              <button id="btnDrillWeakestChap" class="btn" type="button">🎯 Ôn chương yếu nhất</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">Xuất / Nhập tiến độ học tập (.JSON)</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button id="btnExportProgress" class="btn" type="button">⬇️ Xuất file tiến độ</button>
+              <label class="btn" style="cursor:pointer">
+                ⬆️ Nhập file tiến độ
+                <input id="inpImportProgress" type="file" accept=".json" class="hidden" />
+              </label>
+              <button id="btnResetAllProgress" class="btn" type="button" style="color:var(--danger)">🗑️ Xóa toàn bộ tiến độ</button>
+            </div>
+          </div>
+
+          <div class="note-callout">
+            💡 <strong>Mẹo chia sẻ cho bạn bè:</strong> Mọi dữ liệu câu hỏi đều chạy 100% độc lập trên trình duyệt, bạn bè vào link có thể ôn tập, bật Giáo viên kèm 1-1 và lưu tiến độ riêng trên thiết bị của từng người.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: FULL SEARCH -->
+    <section id="tab-search" class="tab-panel hidden">
+      <div class="panel" style="margin-bottom:16px">
+        <h2 class="panel-title">🔍 Tra Cứu Tức Thì Trong Cả 738 Câu Hỏi (Hỗ trợ gõ không dấu)</h2>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <input id="searchInput" class="input-box" style="flex:1;min-width:240px" type="search" placeholder="Nhập từ khóa bất kỳ (vd: phep bien chung, cong xa paris, ton giao noi sinh, 2011)..." />
+          <select id="searchDeckFilter" class="select-box" style="width:auto">
+            <option value="all">Cả 2 tài liệu (738 câu)</option>
+            <option value="book">Bộ 1: ĐHQG-HCM (450 câu)</option>
+            <option value="phat">Bộ 2: Võ Nguyễn Tấn Phát (288 câu)</option>
+          </select>
+        </div>
+        <div id="searchCountInfo" style="margin-top:8px;font-size:0.84rem;color:var(--text-muted)"></div>
+      </div>
+      <div id="searchResults"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="data/book_data.js"></script>
+  <script src="data/phat_data.js"></script>
+  <script src="data/cheatsheet_data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
