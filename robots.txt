@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sonca12.github.io/kinh-te-vi-mo-uyen/sitemap.xml
